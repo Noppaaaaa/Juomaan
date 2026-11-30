@@ -1,3 +1,6 @@
+import asyncio
+import os
+import sys
 import unittest
 from k_taustaselain import launch_command
 
@@ -14,6 +17,20 @@ class BackgroundBrowserTests(unittest.TestCase):
     def test_non_app_executable_is_rejected(self):
         with self.assertRaises(RuntimeError):
             launch_command('/usr/bin/chromium', '/tmp/collector')
+
+@unittest.skipUnless(sys.platform == 'darwin' and os.getenv('JUOMAAN_TEST_TAUSTASELAIN') == '1',
+                     'Real Mac browser smoke test is enabled on the self-hosted runner')
+class BrowserSmokeTest(unittest.IsolatedAsyncioTestCase):
+    async def test_real_hidden_browser_opens_blank_page(self):
+        from k_taustaselain import collector_browser
+        async def smoke():
+            async with collector_browser() as crawler:
+                browser = crawler.crawler_strategy.browser_manager.browser
+                page = await browser.new_page()
+                await page.goto('about:blank')
+                self.assertEqual(await page.title(), '')
+                await page.close()
+        await asyncio.wait_for(smoke(), timeout=90)
 
 if __name__ == '__main__':
     unittest.main()
