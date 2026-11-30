@@ -17,7 +17,7 @@ def launch_command(executable, profile):
         raise RuntimeError('Playwrightin Chrome-sovellusta ei löytynyt.')
     # -g keeps focus in the user's app, -j launches hidden, -n isolates this
     # collector from the user's browser. CDP listens only on loopback.
-    return ['/usr/bin/open', '-g', '-j', '-n', '-a', str(app), '--args',
+    return ['/usr/bin/open', '-g', '-j', '-n', '-W', '-a', str(app), '--args',
             f'--user-data-dir={profile}', '--remote-debugging-address=127.0.0.1',
             '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check',
             '--no-startup-window']
@@ -32,18 +32,18 @@ async def collector_browser():
         return
 
     async with async_playwright() as playwright:
-        with TemporaryDirectory(prefix='juomaan-chrome-') as profile:
+        with TemporaryDirectory(prefix='juomaan-chrome-', ignore_cleanup_errors=True) as profile:
             browser = None
             process = await asyncio.create_subprocess_exec(
                 *launch_command(playwright.chromium.executable_path, profile),
                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
-            _, error = await process.communicate()
-            if process.returncode:
-                raise RuntimeError('Piilotetun Chromen käynnistys epäonnistui: '
-                                   + error.decode(errors='replace'))
             try:
                 active_port = Path(profile)/'DevToolsActivePort'
                 for _ in range(120):
+                    if process.returncode is not None:
+                        _, error = await process.communicate()
+                        raise RuntimeError('Piilotetun Chromen käynnistys epäonnistui: '
+                                           + error.decode(errors='replace'))
                     if active_port.exists():
                         lines = active_port.read_text().splitlines()
                         if lines and lines[0].isdigit():
@@ -68,3 +68,6 @@ async def collector_browser():
                     except BrowserError:
                         # Closing Chrome may disconnect CDP before its reply arrives.
                         pass
+                # open -W exits only after this Chrome instance has quit.
+                # Wait before removing its profile so shutdown writes cannot race cleanup.
+                await asyncio.wait_for(process.communicate(), timeout=20)

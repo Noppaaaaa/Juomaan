@@ -7,7 +7,7 @@ from k_taustaselain import launch_command
 class BackgroundBrowserTests(unittest.TestCase):
     def test_launch_is_hidden_without_stealing_focus(self):
         cmd=launch_command('/cache/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', '/tmp/collector')
-        self.assertEqual(cmd[:7], ['/usr/bin/open','-g','-j','-n','-a','/cache/Google Chrome for Testing.app','--args'])
+        self.assertEqual(cmd[:8], ['/usr/bin/open','-g','-j','-n','-W','-a','/cache/Google Chrome for Testing.app','--args'])
         self.assertIn('--no-startup-window', cmd)
         self.assertIn('--user-data-dir=/tmp/collector', cmd)
         self.assertIn('--remote-debugging-address=127.0.0.1', cmd)
