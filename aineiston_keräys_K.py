@@ -14,6 +14,22 @@ ROOT = Path(__file__).resolve().parent
 GROUPS = {'oluet': 'Oluet', 'siiderit': 'Siiderit', 'lonkerot': 'Väkevät',
           'juomasekoitukset': 'Väkevät', 'viinit': 'Viinit', 'kausijuomat': 'Viinit'}
 
+class StoreUnavailable(RuntimeError):
+    """404 confirmed for this store, while the same search works elsewhere."""
+
+async def confirm_missing_store(request, sid, group, offset, control_sid):
+    # Never discard a partly paginated store or infer removal from an outage.
+    if offset != 0 or not control_sid or control_sid == sid:
+        return False
+    alternate = next(g for g in GROUPS if g != group)
+    check = await request(sid, alternate, 0)
+    control = await request(control_sid, group, 0)
+    data = control.get('data')
+    return (check['status'] == 404 and control['status'] == 200
+            and isinstance(data, dict) and data.get('storeId') == control_sid
+            and isinstance(data.get('result'), list)
+            and isinstance(data.get('totalHits'), int))
+
 def save(path, value):
     tmp = path.with_suffix('.json.tmp')
     tmp.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
@@ -55,7 +71,7 @@ def product(raw, sid, kind):
             'linkki':'https://www.k-ruoka.fi/kauppa/tuote/'+slug, 'kuva_url':images[0]}
 
 def kirjoita_valikoima(stores, folder):
-    merged, collected = {}, set()
+    merged, collected, unavailable = {}, set(), []
     for store in stores:
         path = folder/(store['id']+'.json')
         if not path.exists():
@@ -63,12 +79,19 @@ def kirjoita_valikoima(stores, folder):
         data = json.loads(path.read_text(encoding='utf8'))
         if data.get('id') != store['id'] or set(data.get('totals', {})) != set(GROUPS):
             raise ValueError(f"Virheellinen välimuisti: {path.name}")
+        if data.get('unavailable'):
+            if data.get('status') != 404 or data.get('products') or any(data['totals'].values()):
+                raise ValueError(f"Virheellinen puuttuvan myymälän raportti: {path.name}")
+            unavailable.append(store['id'])
         collected.add(store['id'])
         for p in data['products']:
             target = merged.setdefault(p['id'], dict(p, myymalat=[]))
             target['myymalat'].append([store['id'], p['hinta_eur'], p['pantti_eur']])
             if p['hinta_eur']+p['pantti_eur'] < target['hinta_eur']+target['pantti_eur']:
                 target.update(hinta_eur=p['hinta_eur'], pantti_eur=p['pantti_eur'])
+    # A changed endpoint or widespread 404 must never publish an empty catalogue.
+    if len(unavailable) > max(1, len(stores) // 100):
+        raise RuntimeError('Liian moni K-myymälä palautti 404:n; julkaisu estetty.')
     # K-Ruoka voi julkaista saman tuotteen usealla EAN-tunnuksella.
     # Yhdistä vain täsmälleen sama nimi, tyyppi, vahvuus ja tilavuus.
     products_by_identity = {}
@@ -100,6 +123,7 @@ def kirjoita_valikoima(stores, folder):
         keratty=datetime.now(timezone.utc).isoformat(), myymaloita=len(stores),
         kerattyja_myymaloita=len(collected),
         puuttuvat_myymalat=[s['id'] for s in stores if s['id'] not in collected],
+        ei_valikoimaa_myymalat=unavailable,
         tuotteita=len(merged)))
     from kokoa_valikoimat import paivita_k_tiedot
     paivita_k_tiedot()
@@ -144,6 +168,22 @@ async def main():
                         subprocess.run(['git', 'fetch', 'origin', 'main'], check=True)
                         subprocess.run(['git', 'rebase', 'origin/main'], check=True)
                         subprocess.run(['git', 'push', 'origin', 'HEAD:main'], check=True)
+        async def request(sid, group, offset):
+            # Pace diagnostic probes as well as normal product requests.
+            await asyncio.sleep(.4)
+            response = await page.evaluate('''async args=>{
+                const u=new URL('/kr-api/v2/product-search/',location.origin);
+                for(const [k,v] of Object.entries({offset:args.offset,language:'fi',categoryPath:'juomat/'+args.group,storeId:args.sid,limit:100,discountFilter:false,isTrOffer:false}))u.searchParams.set(k,v);
+                const r=await fetch(u,{method:'POST',headers:args.headers,signal:AbortSignal.timeout(45000)});
+                const text=await r.text(); let data=null;
+                if(r.ok){try {data=JSON.parse(text)} catch (_) {}}
+                return {status:r.status,retryAfter:r.headers.get('retry-after'),body:data===null?text.slice(0,20000):'',data};
+            }''', dict(sid=sid, group=group, offset=offset, headers=request_headers))
+            if response['status'] in (403, 429):
+                await snapshot()
+                rajoita(response['status'], response.get('retryAfter'))
+            return response
+
         next_request=0
         pause_until=0
         async def fetch(sid, group, offset):
@@ -153,14 +193,7 @@ async def main():
                 async with request_lock:
                     await asyncio.sleep(max(0,next_request-loop.time(),pause_until-loop.time()))
                     next_request=loop.time()+.4
-                response = await page.evaluate('''async args=>{
-                    const u=new URL('/kr-api/v2/product-search/',location.origin);
-                    for(const [k,v] of Object.entries({offset:args.offset,language:'fi',categoryPath:'juomat/'+args.group,storeId:args.sid,limit:100,discountFilter:false,isTrOffer:false}))u.searchParams.set(k,v);
-                    const r=await fetch(u,{method:'POST',headers:args.headers,signal:AbortSignal.timeout(45000)});
-                    const text=await r.text(); let data=null;
-                    if(r.ok){try {data=JSON.parse(text)} catch (_) {}}
-                    return {status:r.status,retryAfter:r.headers.get('retry-after'),body:data===null?text.slice(0,20000):'',data};
-                }''', dict(sid=sid, group=group, offset=offset, headers=request_headers))
+                response = await request(sid, group, offset)
                 if response['status'] == 200:
                     tarkista_sivu(response['status'], response.get('body', ''), {})
                     data = response['data']
@@ -168,6 +201,12 @@ async def main():
                         raise RuntimeError('K-ryhmän tuotehaku ei palauttanut JSON-aineistoa.')
                     assert data['storeId'] == sid and isinstance(data['totalHits'], int)
                     return data
+                if response['status'] == 404:
+                    control_sid = next((s['id'] for s in stores
+                        if s['id'] != sid and (folder/(s['id']+'.json')).exists()
+                        and not json.loads((folder/(s['id']+'.json')).read_text()).get('unavailable')), None)
+                    if await confirm_missing_store(request, sid, group, offset, control_sid):
+                        raise StoreUnavailable(f'K-myymälän {sid} valikoimaa ei löydy (varmistettu HTTP 404).')
                 if response['status'] in (403, 429):
                     await snapshot()
                     rajoita(response['status'], response.get('retryAfter'))
@@ -229,6 +268,11 @@ async def main():
                                 f'{sid}/{group}: {len(seen)}/{totals[group]}'
                             )
                     save(folder/(sid+'.json'), dict(id=sid, products=list(products.values()), totals=totals))
+                except StoreUnavailable as error:
+                    save(folder/(store['id']+'.json'), dict(id=store['id'], products=[],
+                        totals={group: 0 for group in GROUPS}, unavailable=True, status=404,
+                        checked_at=datetime.now(timezone.utc).isoformat()))
+                    print(str(error), flush=True)
                 except RuntimeError as error:
                     if not any('HTTP '+str(status) in str(error) for status in [500,502,503,504]):
                         raise
