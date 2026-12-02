@@ -4,7 +4,7 @@
     <script>location.replace('/?haku=olut&jarjestys=hinta');</script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Oluen hintavertailu – Alko, S- ja K-ryhmä | Juomaan</title>
+    <title>Oluen hintavertailu – Alko ja S-ryhmä | Juomaan</title>
     <meta name="description" content="Vertaa oluen pakkaushintaa ja litrahintaa Alkossa, S-kaupoissa ja K-Ruoassa. Hae tuotteen nimellä ja rajaa kauppaketjun mukaan.">
     <link rel="canonical" href="https://juomaan.fi/oluen-hinnat/">
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
@@ -34,7 +34,6 @@
             <option value="">Kaikki ketjut</option>
             <option value="alko">Alko</option>
             <option value="sryhma">S-ryhmä</option>
-            <option value="kryhma">K-ryhmä</option>
         </select>
         <label for="vahvuus">Alkoholipitoisuus</label>
         <select id="vahvuus" disabled>
@@ -50,23 +49,23 @@
         </select>
         <p id="tila" role="status"></p>
         <table id="hinnasto" aria-label="Oluiden pakkaus- ja litrahinnat">
-            <caption id="otoksen-paivays">10 halvinta olutpakkausta (yli 0,5 %) 17.11.2026 julkaistuista hinnoista.</caption>
+            <caption id="otoksen-paivays">10 halvinta olutpakkausta (yli 0,5 %) 2.12.2026 julkaistuista hinnoista.</caption>
             <thead><tr><th scope="col">Tuote ja kauppa</th><th scope="col">Koko</th><th scope="col">Hinta</th><th scope="col">€ / l</th></tr></thead>
             <tbody id="rivit">
                 <tr><td><a href="https://www.s-kaupat.fi/tuote/coop-lager-olut-4-2-til-tolkki-0-33-l/6438574042463?storeId=516415981">Coop Lager olut 4,2  til-% tölkki 0,33 L</a><br><small>Prisma Iisalmi · 4,2 %</small></td><td>0,33 l</td><td>0,99 €</td><td>3,00 €</td></tr>
-                <tr><td><a href="https://www.k-ruoka.fi/kauppa/tuote/k-menu-lager-olut-42-033l-tlk-6410405377517?kauppa=k-citymarket-helsinki-columbus">K-Menu lager olut 4,2% 0,33l</a><br><small>K‑Citymarket Helsinki Columbus · 4,2 %</small></td><td>0,33 l</td><td>0,99 €</td><td>3,00 €</td></tr>
-                <tr><td><a href="https://www.k-ruoka.fi/kauppa/tuote/sininen-olut-35-033l-tlk-6413606007269?kauppa=k-citymarket-kemi">Sininen olut 3,5% 0,33l</a><br><small>K‑Citymarket Kemi · 3,5 %</small></td><td>0,33 l</td><td>0,99 €</td><td>3,00 €</td></tr>
-                <tr><td><a href="https://www.k-ruoka.fi/kauppa/tuote/keisari-lager-45-033l-tlk-6417348173398?kauppa=k-market-pirtinportti">Keisari Lager olut 4,5% 0,33l</a><br><small>K‑Market Pirtinportti · 4,5 %</small></td><td>0,33 l</td><td>1,00 €</td><td>3,03 €</td></tr>
-                <tr><td><a href="https://www.k-ruoka.fi/kauppa/tuote/olvi-frisco-hoppy-lager-50-05l-tlk-6419800012498?kauppa=k-supermarket-sepankyla">OLVI Frisco Hoppy Lager olut 5,0% 0,5l</a><br><small>K‑Supermarket Sepänkylä · 5 %</small></td><td>0,5 l</td><td>1,00 €</td><td>2,00 €</td></tr>
-                <tr><td><a href="https://www.k-ruoka.fi/kauppa/tuote/olvi-hi-hop-mild-neipa-25-05l-tlk-6419800030324?kauppa=k-supermarket-sepankyla">OLVI Hi Hop Mild NEIPA 2,5% 0,5l</a><br><small>K‑Supermarket Sepänkylä · 2,5 %</small></td><td>0,5 l</td><td>1,00 €</td><td>2,00 €</td></tr>
-                <tr><td><a href="https://www.k-ruoka.fi/kauppa/tuote/pirkka-olut-033l-45-tlk-6410405091260?kauppa=k-citymarket-helsinki-easton">Pirkka olut 4,5% 0,33l</a><br><small>K‑Citymarket Helsinki Easton · 4,5 %</small></td><td>0,33 l</td><td>1,03 €</td><td>3,12 €</td></tr>
-                <tr><td><a href="https://www.k-ruoka.fi/kauppa/tuote/a-le-coq-premium-olut-45-033l-tlk-6419800021261?kauppa=k-market-simontori">A.Le Coq Premium olut 4,5% 0,33l</a><br><small>K‑Market Simontori · 4,5 %</small></td><td>0,33 l</td><td>1,12 €</td><td>3,39 €</td></tr>
-                <tr><td><a href="https://www.s-kaupat.fi/tuote/kotimaista-vaalea-lager-4-5-0-33-l-tlk/6438574666683?storeId=708279138">Kotimaista Vaalea Lager 4,5 % 0,33 l tlk</a><br><small>Prisma Imatra · 4,5 %</small></td><td>0,33 l</td><td>1,16 €</td><td>3,52 €</td></tr>
-                <tr><td><a href="https://www.k-ruoka.fi/kauppa/tuote/olvi-summer-lager-43-033l-tlk-6419800022596?kauppa=k-market-kourula">OLVI Summer Lager olut 4,3% 0,33</a><br><small>K‑Market Kourula · 4,3 %</small></td><td>0,33 l</td><td>1,16 €</td><td>3,52 €</td></tr>
+                <tr><td><a href="https://www.s-kaupat.fi/tuote/kotimaista-vaalea-lager-4-5-0-33-l-tlk/6438574666683?storeId=726308750">Kotimaista Vaalea Lager 4,5 % 0,33 l tlk</a><br><small>Prisma Ylöjärvi · 4,5 %</small></td><td>0,33 l</td><td>1,16 €</td><td>3,52 €</td></tr>
+                <tr><td><a href="https://www.s-kaupat.fi/tuote/koff-lager-olut-4-5-tolkki-0-33-l/6415600578417?storeId=677095416">Koff Lager olut 4,5 % tölkki 0,33 L</a><br><small>Prisma Ideapark Lempäälä · 4,5 %</small></td><td>0,33 l</td><td>1,22 €</td><td>3,70 €</td></tr>
+                <tr><td><a href="https://www.s-kaupat.fi/tuote/a-le-coq-premium-4-5-olut-0-33-l-tlk/6419800021261?storeId=516415981">A. Le Coq Premium 4,5 % olut 0,33 l tlk</a><br><small>Prisma Iisalmi · 4,5 %</small></td><td>0,33 l</td><td>1,24 €</td><td>3,76 €</td></tr>
+                <tr><td><a href="https://www.s-kaupat.fi/tuote/koff-gluteeniton-lager-olut-2-5-tolkki-0-33-l/6415600539418?storeId=513971200">Koff gluteeniton Lager olut 2,5 % tölkki 0,33 L</a><br><small>Prisma Kaari Kannelmäki · 2,5 %</small></td><td>0,33 l</td><td>1,28 €</td><td>3,88 €</td></tr>
+                <tr><td><a href="https://www.alko.fi/fi/tuotteet/732944/a-le-coq-gold-tolkki">A. Le Coq Gold tölkki</a><br><small>Alko · 4,7 %</small></td><td>0,33 l</td><td>1,33 €</td><td>4,03 €</td></tr>
+                <tr><td><a href="https://www.alko.fi/fi/tuotteet/700336/aura-45-tolkki">Aura 4,5% tölkki</a><br><small>Alko · 4,5 %</small></td><td>0,33 l</td><td>1,33 €</td><td>4,03 €</td></tr>
+                <tr><td><a href="https://www.alko.fi/fi/tuotteet/700095/sandels-47-tolkki">Sandels 4,7% tölkki</a><br><small>Alko · 4,7 %</small></td><td>0,33 l</td><td>1,33 €</td><td>4,03 €</td></tr>
+                <tr><td><a href="https://www.s-kaupat.fi/tuote/karhu-tumma-lager-olut-2-8-til-tolkki-0-33-l/6415600539449?storeId=513971200">Karhu Tumma Lager olut 2,8 til-% tölkki 0,33 L</a><br><small>Prisma Kaari Kannelmäki · 2,8 %</small></td><td>0,33 l</td><td>1,35 €</td><td>4,09 €</td></tr>
+                <tr><td><a href="https://www.s-kaupat.fi/tuote/laitilan-kukko-lager-4-5-til-0-33l-olut/6418654007537?storeId=513971200">Laitilan Kukko Lager 4,5 til-% 0,33L olut</a><br><small>Prisma Kaari Kannelmäki · 4,5 %</small></td><td>0,33 l</td><td>1,37 €</td><td>4,15 €</td></tr>
             </tbody>
         </table>
         <button id="lisaa" type="button" hidden>Näytä 30 lisää</button>
-        <noscript><p>Hintahaku käyttää JavaScriptiä. Voit avata kauppojen valikoimat suoraan <a href="https://www.alko.fi/fi/tuotteet">Alkossa</a>, <a href="https://www.s-kaupat.fi/">S-kaupoissa</a> ja <a href="https://www.k-ruoka.fi/kauppa">K-Ruoassa</a>.</p></noscript>
+        <noscript><p>Hintahaku käyttää JavaScriptiä. Voit avata valikoimat suoraan <a href="https://www.alko.fi/fi/tuotteet">Alkossa</a> ja <a href="https://www.s-kaupat.fi/">S-kaupoissa</a>.</p></noscript>
         <h2>Miten löydän halvimman oluen?</h2>
         <p>Pakkaushinta sopii yksittäisten tölkkien, pullojen ja monipakkausten kassahintojen vertailuun. Litrahinta huomioi koko pakkauksen tilavuuden. Esimerkiksi 0,33 litraa hintaan 1,20 € maksaa 3,64 €/l, kun 0,5 litraa hintaan 1,50 € maksaa 3,00 €/l.</p>
         <p><span id="paivitys"></span> Voit myös <a href="/?haku=oluet">avata oluthaun ja valita kaupungin</a> koko hintavertailussa.</p>
