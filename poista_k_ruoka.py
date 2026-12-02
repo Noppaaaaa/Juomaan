@@ -48,6 +48,8 @@ def poista(root=ROOT, stage=False, restore=False):
         text=re.sub(r'<a\b[^>]*href=["\'][^"\']*k-ryhman-halvin-alkoholi[^"\']*["\'][^>]*>.*?</a>', '', text, flags=re.S)
         text=re.sub(r'\s*<option value="kryhma">.*?</option>', '', text)
         text=re.sub(r'<noscript><p>Hintahaku käyttää JavaScriptiä\..*?</p></noscript>', '<noscript><p>Hintahaku käyttää JavaScriptiä. Voit avata valikoimat suoraan <a href="https://www.alko.fi/fi/tuotteet">Alkossa</a> ja <a href="https://www.s-kaupat.fi/">S-kaupoissa</a>.</p></noscript>', text)
+        if path == root/'omat-aanet/index.html':
+            text=text.replace(",kryhma:'k-ryhma'",'').replace(",kryhma:'K-ryhmä'",'').replace(",'../k_ryhma_tuotteet.json'",'')
         path.write_text(text)
     (root/'k-ryhman-halvin-alkoholi/index.html').write_text('<!doctype html><html lang="fi"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/"><title>Siirrytään hintavertailuun</title></head><body><a href="/">Avaa hintavertailu</a></body></html>\n')
     metadata=root/'valikoima_tiedot.json'
