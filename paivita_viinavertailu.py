@@ -122,16 +122,15 @@ def juomaryhma(tuote):
     return None
 
 
-def markettihinnat(alko, sryhma, kryhma, valikoima):
+def markettihinnat(alko, sryhma, valikoima):
     myymalat = {
         'sryhma': {str(t['id']): t for t in valikoima['s_myymalat']},
-        'kryhma': {str(t['id']): t for t in valikoima['k_myymalat']},
     }
     prismat = {avain for avain, myymala in myymalat['sryhma'].items()
                if re.match(r'prisma\b', myymala['name'], re.IGNORECASE)}
-    ketjut = {'sryhma': 's-ryhman-halvin-alkoholi', 'kryhma': 'k-ryhman-halvin-alkoholi'}
+    ketjut = {'sryhma': 's-ryhman-halvin-alkoholi'}
     ryhmat = {}
-    for lahde, tuotteet in [('alko', alko), ('sryhma', sryhma), ('kryhma', kryhma)]:
+    for lahde, tuotteet in [('alko', alko), ('sryhma', sryhma)]:
         for tuote in tuotteet:
             ryhma = juomaryhma(tuote)
             tiedot = {kentta: tuote.get(kentta) for kentta in HINTAKENTAT}
@@ -159,7 +158,7 @@ def markettihinnat(alko, sryhma, kryhma, valikoima):
 def halvin_markettituote(tiedot, hintarivit, myymalat, lahde):
     tunniste, hinta, pantti = min(hintarivit, key=lambda rivi: rivi[1] + rivi[2])
     myymala = myymalat[str(tunniste)]
-    nimi, arvo = ('storeId', myymala['id']) if lahde == 'sryhma' else ('kauppa', myymala['slug'])
+    nimi, arvo = ('storeId', myymala['id'])
     osoite = urlsplit(tiedot['linkki'])
     parametrit = dict(parse_qsl(osoite.query, keep_blank_values=True))
     parametrit[nimi] = arvo
@@ -169,7 +168,7 @@ def halvin_markettituote(tiedot, hintarivit, myymalat, lahde):
 
 
 def markettiotos(tuotteet, annoshinta):
-    kaupat = {'alko': ('Alko', 'alko.fi'), 'sryhma': ('S-ryhmä', 's-kaupat.fi'), 'kryhma': ('K-ryhmä', 'k-ruoka.fi')}
+    kaupat = {'alko': ('Alko', 'alko.fi'), 'sryhma': ('S-ryhmä', 's-kaupat.fi')}
     ehdokkaat = []
     for tuote in tuotteet:
         kauppa, domain = kaupat[tuote['lahde']]
@@ -293,7 +292,7 @@ def paivita():
         lisaviiniotokset.append(otos_html(kansio, kuvaus, rivit, keratty))
     marketit = [
         json.loads((ROOT / f'{lahde}_tuotteet.json').read_text(encoding='utf-8'))
-        for lahde in ('s_ryhma', 'k_ryhma')
+        for lahde in ('s_ryhma',)
     ]
     valikoima = json.loads((ROOT / 'valikoima_tiedot.json').read_text(encoding='utf-8'))
     paivitetty = valikoima['aineisto_paivitetty']
@@ -310,7 +309,6 @@ def paivita():
         ('halvimmat-siiderit', 'siideripakkausta'),
         ('s-ryhman-halvin-alkoholi', 'alkoholiannoshintaa'),
         ('prisman-halvin-alkoholi', 'alkoholiannoshintaa'),
-        ('k-ryhman-halvin-alkoholi', 'alkoholiannoshintaa'),
     ):
         aineisto = ryhmat.get(kansio, [])
         rivit = markettiotos(aineisto, annoshinta=kansio.endswith('-halvin-alkoholi'))
@@ -325,8 +323,8 @@ def paivita():
         ['git', 'show', 'HEAD:valikoima_tiedot.json'], cwd=ROOT
     ))
     etusivun_aluekentat = (
-        'kaupungit', 'alko_myymalat', 's_myymalat', 'k_myymalat',
-        'alko_puuttuvat_myymalat', 's_puuttuvat_myymalat', 'k_puuttuvat_myymalat',
+        'kaupungit', 'alko_myymalat', 's_myymalat',
+        'alko_puuttuvat_myymalat', 's_puuttuvat_myymalat',
     )
     if any(valikoima.get(kentta) != edellinen_valikoima.get(kentta) for kentta in etusivun_aluekentat):
         muuttuneet.add(domain)
@@ -358,7 +356,6 @@ def paivita():
     etusivun_aineistot = {
         'alko': pakkaa_alko(tuotteet),
         's_ryhma': pakkaa_marketit(marketit[0]),
-        'k_ryhma': pakkaa_marketit(marketit[1]),
     }
     for lahde, aineisto in etusivun_aineistot.items():
         polku = ROOT / f'{lahde}_vertailu.json'

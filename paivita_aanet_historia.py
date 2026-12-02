@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 VOTES_URL = 'https://juomaan.fi/api/votes'
-CATALOGUES = ('alko_tuotteet.json', 's_ryhma_tuotteet.json', 'k_ryhma_tuotteet.json')
+CATALOGUES = ('alko_tuotteet.json', 's_ryhma_tuotteet.json')
 
 
 def js_number(value):
@@ -103,7 +103,7 @@ def main():
     active = set(active_keys)
     previous = {key: [descriptor(record, record.get('s', '')) for record in existing.get(key, [])]
                 for key in active_keys}
-    for filename, source in zip(CATALOGUES, ('alko', 'sryhma', 'kryhma')):
+    for filename, source in zip(CATALOGUES, ('alko', 'sryhma')):
         needed = {
             key for key in active
             if not any(record.get('s') == source and record.get('i')

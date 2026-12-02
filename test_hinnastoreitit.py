@@ -14,7 +14,7 @@ routes = {
     'halvin-viina': ('', ''), 'oluen-hinnat': ('olut', ''),
     'halvimmat-lonkerot': ('lonkero', ''), 'halvimmat-seltzerit': ('seltzer', ''),
     'halvimmat-siiderit': ('siideri', ''), 's-ryhman-halvin-alkoholi': ('', ''),
-    'prisman-halvin-alkoholi': ('', ''), 'k-ryhman-halvin-alkoholi': ('', ''),
+    'prisman-halvin-alkoholi': ('', ''),
     'punaviinit-alle-10-euroa': ('punaviini', '10,00'),
     'valkoviinit-alle-10-euroa': ('valkoviini', '10,00'),
     'kuohuviinit-alle-12-euroa': ('kuohuviini', '12,00'),
